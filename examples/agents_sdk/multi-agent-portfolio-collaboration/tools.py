@@ -64,7 +64,8 @@ def run_code_interpreter(request: str, input_files: list[str]) -> str:
             Example: ["returns.csv", "tickers.csv"]
 
     Returns:
-        str: JSON string with the analysis summary and a list of generated files (e.g., plots, CSVs) available for download.
+        str: JSON with the analysis summary and generated paths relative to the outputs directory.
+            Pass these paths directly to read_file or input_files.
     """
     # Input validation
     if not request or not isinstance(request, str):
@@ -130,7 +131,7 @@ def run_code_interpreter(request: str, input_files: list[str]) -> str:
                 out_path = output_file(filename)
                 with open(out_path, "wb") as out:
                     out.write(resp_download.content)
-                downloaded_files.append(str(out_path))
+                downloaded_files.append(out_path.relative_to(OUTPUT_DIR).as_posix())
 
     # If no files were downloaded, raise error with <reason> tag if present
     if not downloaded_files:
