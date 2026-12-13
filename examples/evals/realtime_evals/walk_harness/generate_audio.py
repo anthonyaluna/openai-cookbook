@@ -4,6 +4,7 @@ Requires ffmpeg: `brew install ffmpeg`
 """
 
 import argparse
+import re
 import subprocess
 from pathlib import Path
 
@@ -118,9 +119,8 @@ def main() -> None:
     for _, row in dataset.iterrows():
         example_id = str(row["example_id"]).strip()
         user_text = str(row["user_text"]).strip()
-        import re
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", example_id):
-            raise ValueError("example_id is empty")
+            raise ValueError("example_id must contain 1 to 100 ASCII letters, digits, underscores or hyphens")
 
         output_wav_path = args.output_dir / f"{example_id}.wav"
         audio_paths.append(str(output_wav_path.relative_to(args.output_csv.parent)))
